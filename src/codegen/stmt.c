@@ -68,11 +68,13 @@ void gen_stmt(Stmt *s) {
     gen_expr(s->expr);
     emit1(0x48); emit1(0x85); emit1(0xC0);
     int j = emit_je();
+    loop_push(start);
     int save = nbinds;
     gen_block(s->body);
     nbinds = save;
     int jb = emit_jmp();
     fixes[jb].target = (long)start;
+    loop_pop();
     fixes[j].target = (long)text.len;
     break;
   }
@@ -82,5 +84,11 @@ void gen_stmt(Stmt *s) {
     nbinds = save;
     break;
   }
+  case S_BREAK:
+    loop_break();
+    break;
+  case S_CONTINUE:
+    loop_continue();
+    break;
   }
 }

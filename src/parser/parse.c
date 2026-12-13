@@ -43,7 +43,7 @@ static int func_defined(Program *prog, const char *name, int len) {
 }
 
 void parse_decls(Program *prog, Token *toks, int count, int start) {
-  P p = {toks, count, start, prog};
+  P p = {toks, count, start, prog, 0};
   while (p_cur(&p)->kind != TK_EOF) {
     if (p_cur(&p)->kind == TK_IMPORT)
       die_at(p_cur(&p)->line, "import debe ir al inicio del archivo");

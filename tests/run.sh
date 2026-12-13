@@ -83,6 +83,18 @@ rc=$?
 [ "$out" = "modulos ok" ] || fail "salida modules: '$out' (rc=$rc)"
 [ "$rc" = 0 ] || fail "exit modules: $rc"
 
+compile "$ROOT/examples/ops.ll" "$TMP/ops"
+out=$("$TMP/ops")
+rc=$?
+[ "$out" = "ops ok" ] || fail "salida ops: '$out' (rc=$rc)"
+[ "$rc" = 0 ] || fail "exit ops: $rc"
+
+compile "$ROOT/examples/loops.ll" "$TMP/loops"
+out=$("$TMP/loops")
+rc=$?
+[ "$out" = "loops ok" ] || fail "salida loops: '$out' (rc=$rc)"
+[ "$rc" = 0 ] || fail "exit loops: $rc"
+
 printf 'import "no_existe.ll";\nfn main() -> i64 { return 0; }\n' > "$TMP/bad.ll"
 if "$ROOT/llang" "$TMP/bad.ll" -o "$TMP/bad" 2>/dev/null; then
   fail "import inexistente aceptado"

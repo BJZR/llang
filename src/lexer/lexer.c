@@ -57,6 +57,7 @@ static TokKind keyword(const char *s, int len) {
   } kw[] = {
       {"fn", TK_FN},         {"let", TK_LET},       {"return", TK_RETURN},
       {"if", TK_IF},         {"else", TK_ELSE},     {"while", TK_WHILE},
+      {"break", TK_BREAK},   {"continue", TK_CONTINUE},
       {"struct", TK_STRUCT}, {"import", TK_IMPORT}, {"true", TK_TRUE},
       {"false", TK_FALSE},
   };
@@ -157,19 +158,80 @@ Token *lex(const char *src, int *out_count) {
     case '}': t.kind = TK_RBRACE; break;
     case '[': t.kind = TK_LBRACK; break;
     case ']': t.kind = TK_RBRACK; break;
-    case '&': t.kind = TK_AMP; break;
+    case '&':
+      if (peek(&l) == '&') {
+        adv(&l);
+        t.kind = TK_ANDAND;
+      } else if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_AMP_ASSIGN;
+      } else {
+        t.kind = TK_AMP;
+      }
+      break;
+    case '|':
+      if (peek(&l) == '|') {
+        adv(&l);
+        t.kind = TK_OROR;
+      } else if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_BOR_ASSIGN;
+      } else {
+        t.kind = TK_BOR;
+      }
+      break;
+    case '^':
+      if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_BXOR_ASSIGN;
+      } else {
+        t.kind = TK_BXOR;
+      }
+      break;
+    case '~': t.kind = TK_BNOT; break;
     case ',': t.kind = TK_COMMA; break;
     case ';': t.kind = TK_SEMI; break;
     case ':': t.kind = TK_COLON; break;
     case '.': t.kind = TK_DOT; break;
-    case '+': t.kind = TK_PLUS; break;
-    case '*': t.kind = TK_STAR; break;
-    case '/': t.kind = TK_SLASH; break;
-    case '%': t.kind = TK_PERCENT; break;
+    case '+':
+      if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_PLUS_ASSIGN;
+      } else {
+        t.kind = TK_PLUS;
+      }
+      break;
+    case '*':
+      if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_STAR_ASSIGN;
+      } else {
+        t.kind = TK_STAR;
+      }
+      break;
+    case '/':
+      if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_SLASH_ASSIGN;
+      } else {
+        t.kind = TK_SLASH;
+      }
+      break;
+    case '%':
+      if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_PERCENT_ASSIGN;
+      } else {
+        t.kind = TK_PERCENT;
+      }
+      break;
     case '-':
       if (peek(&l) == '>') {
         adv(&l);
         t.kind = TK_ARROW;
+      } else if (peek(&l) == '=') {
+        adv(&l);
+        t.kind = TK_MINUS_ASSIGN;
       } else {
         t.kind = TK_MINUS;
       }
@@ -187,11 +249,19 @@ Token *lex(const char *src, int *out_count) {
         adv(&l);
         t.kind = TK_NE;
       } else {
-        die_at(l.line, "caracter inesperado '!'");
+        t.kind = TK_LOGNOT;
       }
       break;
     case '<':
-      if (peek(&l) == '=') {
+      if (peek(&l) == '<') {
+        adv(&l);
+        if (peek(&l) == '=') {
+          adv(&l);
+          t.kind = TK_SHL_ASSIGN;
+        } else {
+          t.kind = TK_SHL;
+        }
+      } else if (peek(&l) == '=') {
         adv(&l);
         t.kind = TK_LE;
       } else {
@@ -199,7 +269,15 @@ Token *lex(const char *src, int *out_count) {
       }
       break;
     case '>':
-      if (peek(&l) == '=') {
+      if (peek(&l) == '>') {
+        adv(&l);
+        if (peek(&l) == '=') {
+          adv(&l);
+          t.kind = TK_SHR_ASSIGN;
+        } else {
+          t.kind = TK_SHR;
+        }
+      } else if (peek(&l) == '=') {
         adv(&l);
         t.kind = TK_GE;
       } else {

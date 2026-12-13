@@ -66,7 +66,24 @@ size_t add_string(const char *s, int len);
 void emit_lea_rodata(size_t roff);
 
 int emit_je(void);
+int emit_jne(void);
 int emit_jmp(void);
+
+#define LLANG_MAX_LOOPS 64
+
+typedef struct {
+  size_t cont;
+  int *breaks;
+  int nbreaks;
+} LoopCtx;
+
+extern LoopCtx loops[LLANG_MAX_LOOPS];
+extern int nloops;
+
+void loop_push(size_t cont);
+void loop_pop(void);
+void loop_break(void);
+void loop_continue(void);
 
 void load_typed(Type *ty, int off);
 void store_typed(Type *ty, int off);

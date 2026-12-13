@@ -48,7 +48,17 @@ Stmt *parse_block(P *p) {
     } else if (p_accept(p, TK_WHILE)) {
       s = new_stmt(S_WHILE);
       s->expr = parse_expr(p);
+      p->loops++;
       s->body = parse_block(p);
+      p->loops--;
+    } else if (p_accept(p, TK_BREAK)) {
+      if (p->loops == 0)
+        die_at(p_cur(p)->line, "break fuera de un bucle");
+      s = new_stmt(S_BREAK);
+    } else if (p_accept(p, TK_CONTINUE)) {
+      if (p->loops == 0)
+        die_at(p_cur(p)->line, "continue fuera de un bucle");
+      s = new_stmt(S_CONTINUE);
     } else if (p_cur(p)->kind == TK_LBRACE) {
       s = new_stmt(S_BLOCK);
       s->body = parse_block(p);

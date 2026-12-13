@@ -10,6 +10,7 @@ typedef struct {
   int n;
   int i;
   Program *prog;
+  int loops;
 } P;
 
 Token *p_cur(P *p);

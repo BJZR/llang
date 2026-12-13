@@ -47,7 +47,15 @@ void gen_expr(Expr *e) {
     break;
   case E_UNARY:
     gen_expr(e->lhs);
-    emit1(0x48); emit1(0xF7); emit1(0xD8);
+    if (e->op == TK_MINUS) {
+      emit1(0x48); emit1(0xF7); emit1(0xD8);
+    } else if (e->op == TK_BNOT) {
+      emit1(0x48); emit1(0xF7); emit1(0xD0);
+    } else {
+      emit1(0x48); emit1(0x85); emit1(0xC0);
+      emit1(0x0F); emit1(0x94); emit1(0xC0);
+      emit1(0x48); emit1(0x0F); emit1(0xB6); emit1(0xC0);
+    }
     break;
   case E_BIN:
     gen_bin(e);

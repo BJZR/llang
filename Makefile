@@ -5,6 +5,7 @@ CPPFLAGS += -Isrc
 SRC := $(shell find src -name '*.c')
 OBJ := $(SRC:.c=.o)
 CORE := $(filter-out src/main.o,$(OBJ))
+HDR := $(shell find src -name '*.h')
 
 UNIT_NAMES := types lexer parser
 UNIT_BINS := $(addprefix tests/unit/bin/,$(addsuffix _test,$(UNIT_NAMES)))
@@ -13,6 +14,8 @@ all: llang
 
 llang: $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $(OBJ)
+
+$(OBJ): $(HDR)
 
 %.o: %.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@

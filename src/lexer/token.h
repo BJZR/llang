@@ -12,6 +12,8 @@ typedef enum {
   TK_IF,
   TK_ELSE,
   TK_WHILE,
+  TK_BREAK,
+  TK_CONTINUE,
   TK_STRUCT,
   TK_IMPORT,
   TK_TRUE,
@@ -39,7 +41,25 @@ typedef enum {
   TK_GE,
   TK_LBRACK,
   TK_RBRACK,
-  TK_AMP
+  TK_AMP,
+  TK_BOR,
+  TK_BXOR,
+  TK_BNOT,
+  TK_LOGNOT,
+  TK_ANDAND,
+  TK_OROR,
+  TK_SHL,
+  TK_SHR,
+  TK_PLUS_ASSIGN,
+  TK_MINUS_ASSIGN,
+  TK_STAR_ASSIGN,
+  TK_SLASH_ASSIGN,
+  TK_PERCENT_ASSIGN,
+  TK_AMP_ASSIGN,
+  TK_BOR_ASSIGN,
+  TK_BXOR_ASSIGN,
+  TK_SHL_ASSIGN,
+  TK_SHR_ASSIGN
 } TokKind;
 
 typedef struct {

@@ -61,7 +61,16 @@ struct Expr {
   int nargs;
 };
 
-typedef enum { S_LET, S_RETURN, S_EXPR, S_IF, S_WHILE, S_BLOCK } StmtKind;
+typedef enum {
+  S_LET,
+  S_RETURN,
+  S_EXPR,
+  S_IF,
+  S_WHILE,
+  S_BLOCK,
+  S_BREAK,
+  S_CONTINUE
+} StmtKind;
 
 typedef struct Stmt Stmt;
 struct Stmt {

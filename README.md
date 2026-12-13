@@ -45,12 +45,13 @@ Opciones:
 - Tipos escalares con ancho real: `i8/i16/i32/i64`, `u8/u16/u32/u64` (`usize`=u64), `bool`
   - carga con signo/zero-extend, truncado al asignar, retorno normalizado
   - división/módulo y comparaciones usan signo o sin signo según el tipo
-- Control: `if` / `else` (incluye `else if`), `while`
+- Control: `if` / `else` (incluye `else if`), `while`; `break` / `continue` en bucles
 - Compuestos: `struct Nombre { campo: Tipo; ... }` y arrays `[Tipo; N]` con tamaño en bytes
   - layout empaquetado (sin padding), `sizeof(expr)` en tiempo de compilación
   - lvalues: `s.campo`, `s.campo.sub`, `a[i]`, `a[i].campo`; `let` sin inicializador se pone a cero
-- Operadores: `+ - * / %`, `== != < > <= >=`, negación unaria
-- Asignación: `x = expr`
+- Operadores: `+ - * / %`, bitwise `& | ^ << >> ~`, lógicos `&& || !` con
+  cortocircuito, comparaciones `== != < > <= >=`, negación unaria
+- Asignación: `x = expr` y compuesta `+= -= *= /= %= &= |= ^= <<= >>=`
 - Builtins: `print("texto")`, `exit(codigo)`, `syscall(n, a1..a6)`
 - Memoria cruda: `&x` (dirección), `*p` (leer/escribir 8 bytes), `p[i]` (slot i de 8 bytes)
 - Bytes: `load8/load16/load32(addr)`, `store8/16/32(addr, val)` (cargas sin signo)
@@ -220,6 +221,7 @@ Stdlib actual (`std/`):
 - [x] Structs y arrays con tamaño
 - [x] Sistema de módulos e imports (`import` + `-I`/`LLANG_PATH`)
 - [x] Stdlib base: `str`, `io`, `mem`, `fs`
+- [x] Operadores bitwise/lógicos, `break`/`continue` y asignación compuesta
 - [ ] Stdlib Linux avanzada: `env`, `epoll`, `io_uring`, signals
 - [ ] Mensajes de error con posición (línea/columna)
 - [ ] Auto-hospedaje (escribir llang en llang)

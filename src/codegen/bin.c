@@ -23,7 +23,43 @@ static void gen_cmp(int op, int unsign) {
   emit1(0xC0);
 }
 
+static void gen_logic(Expr *e) {
+  if (e->op == TK_ANDAND) {
+    gen_expr(e->lhs);
+    emit1(0x48); emit1(0x85); emit1(0xC0);
+    int j1 = emit_je();
+    gen_expr(e->rhs);
+    emit1(0x48); emit1(0x85); emit1(0xC0);
+    int j2 = emit_je();
+    mov_rax_imm(1);
+    int jend = emit_jmp();
+    size_t fl = text.len;
+    fixes[j1].target = (long)fl;
+    fixes[j2].target = (long)fl;
+    mov_rax_imm(0);
+    fixes[jend].target = (long)text.len;
+  } else {
+    gen_expr(e->lhs);
+    emit1(0x48); emit1(0x85); emit1(0xC0);
+    int j1 = emit_jne();
+    gen_expr(e->rhs);
+    emit1(0x48); emit1(0x85); emit1(0xC0);
+    int j2 = emit_jne();
+    mov_rax_imm(0);
+    int jend = emit_jmp();
+    size_t tl = text.len;
+    fixes[j1].target = (long)tl;
+    fixes[j2].target = (long)tl;
+    mov_rax_imm(1);
+    fixes[jend].target = (long)text.len;
+  }
+}
+
 void gen_bin(Expr *e) {
+  if (e->op == TK_ANDAND || e->op == TK_OROR) {
+    gen_logic(e);
+    return;
+  }
   int unsign = type_unsigned(expr_type(e->lhs)) || type_unsigned(expr_type(e->rhs));
   gen_expr(e->lhs);
   emit1(0x50);
@@ -41,6 +77,25 @@ void gen_bin(Expr *e) {
     break;
   case TK_STAR:
     emit1(0x48); emit1(0x0F); emit1(0xAF); emit1(0xC1);
+    break;
+  case TK_AMP:
+    emit1(0x48); emit1(0x21); emit1(0xC8);
+    break;
+  case TK_BOR:
+    emit1(0x48); emit1(0x09); emit1(0xC8);
+    break;
+  case TK_BXOR:
+    emit1(0x48); emit1(0x31); emit1(0xC8);
+    break;
+  case TK_SHL:
+    emit1(0x48); emit1(0xD3); emit1(0xE0);
+    break;
+  case TK_SHR:
+    if (type_unsigned(expr_type(e->lhs))) {
+      emit1(0x48); emit1(0xD3); emit1(0xE8);
+    } else {
+      emit1(0x48); emit1(0xD3); emit1(0xF8);
+    }
     break;
   case TK_SLASH:
     if (unsign) {

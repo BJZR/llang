@@ -3,6 +3,7 @@
 #include "ast/ast.h"
 #include "ast/types.h"
 #include "lexer/lexer.h"
+#include "lexer/token.h"
 #include "parser/parser.h"
 
 #include <string.h>
@@ -145,10 +146,70 @@ static void test_imports(void) {
   CHECK_EQ(p->nfuncs, 1);
 }
 
+static void test_operators_and_control(void) {
+  Program *p = parse_src(
+      "fn f() -> i64 {\n"
+      "  let a = 1;\n"
+      "  a += 2;\n"
+      "  a <<= 3;\n"
+      "  let b = a & 7 | 1 ^ 2;\n"
+      "  let c = ~a;\n"
+      "  let d = !c;\n"
+      "  if a > 0 && b != 0 || a == 0 { a = a + 1; }\n"
+      "  while a < 100 {\n"
+      "    a = a + 1;\n"
+      "    if a == 50 { break; }\n"
+      "    if a == 40 { continue; }\n"
+      "  }\n"
+      "  return d;\n"
+      "}\n");
+  Func *f = p->funcs[0];
+  Stmt *s = f->body;
+  CHECK_EQ(s->kind, S_LET);
+  s = s->next;
+  CHECK_EQ(s->kind, S_EXPR);
+  CHECK_EQ(s->expr->kind, E_ASSIGN);
+  CHECK_EQ(s->expr->rhs->kind, E_BIN);
+  CHECK_EQ(s->expr->rhs->op, TK_PLUS);
+  s = s->next;
+  CHECK_EQ(s->expr->kind, E_ASSIGN);
+  CHECK_EQ(s->expr->rhs->op, TK_SHL);
+  s = s->next;
+  CHECK_EQ(s->kind, S_LET);
+  CHECK_EQ(s->expr->kind, E_BIN);
+  CHECK_EQ(s->expr->op, TK_BOR);
+  CHECK_EQ(s->expr->lhs->op, TK_AMP);
+  CHECK_EQ(s->expr->rhs->op, TK_BXOR);
+  s = s->next;
+  CHECK_EQ(s->expr->kind, E_UNARY);
+  CHECK_EQ(s->expr->op, TK_BNOT);
+  s = s->next;
+  CHECK_EQ(s->expr->kind, E_UNARY);
+  CHECK_EQ(s->expr->op, TK_LOGNOT);
+  s = s->next;
+  CHECK_EQ(s->kind, S_IF);
+  CHECK_EQ(s->expr->kind, E_BIN);
+  CHECK_EQ(s->expr->op, TK_OROR);
+  CHECK_EQ(s->expr->lhs->op, TK_ANDAND);
+  s = s->next;
+  CHECK_EQ(s->kind, S_WHILE);
+  Stmt *body = s->body;
+  CHECK_EQ(body->kind, S_EXPR);
+  body = body->next;
+  CHECK_EQ(body->kind, S_IF);
+  CHECK_EQ(body->body->kind, S_BREAK);
+  body = body->next;
+  CHECK_EQ(body->kind, S_IF);
+  CHECK_EQ(body->body->kind, S_CONTINUE);
+  s = s->next;
+  CHECK_EQ(s->kind, S_RETURN);
+}
+
 int main(void) {
   test_struct_layout();
   test_function_and_body();
   test_default_type_and_control();
   test_imports();
+  test_operators_and_control();
   return t_done("parser");
 }
