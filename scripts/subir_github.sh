@@ -2,6 +2,7 @@
 set -eu
 
 USER_GH=${GH_USER:-BJZR}
+GH_CRED='!gh auth git-credential'
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
@@ -46,10 +47,10 @@ elif [ -n "$(git status --porcelain)" ]; then
 fi
 
 if git remote get-url origin >/dev/null 2>&1; then
-  git push -u origin HEAD
+  git -c credential.helper="$GH_CRED" push -u origin HEAD
 elif gh repo view "$USER_GH/$NAME" >/dev/null 2>&1; then
   git remote add origin "https://github.com/$USER_GH/$NAME.git"
-  git push -u origin HEAD
+  git -c credential.helper="$GH_CRED" push -u origin HEAD
 else
   gh repo create "$USER_GH/$NAME" "$FLAG" --source=. --remote=origin --push
 fi
