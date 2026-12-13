@@ -1,0 +1,7 @@
+*.o
+llang
+a.out
+tests/unit/bin/
+faltantes.txt
+.ctxt
+*.ctxt
